@@ -8,7 +8,7 @@ host-agnostic and only invokes the separately installed CLI.
 
 - Node.js 24 or newer
 - `figma-inspect-cli` 0.9.0 or newer on `PATH`
-- A Figma personal access token with access to the configured teams
+- A Figma personal access token with access to the target files or configured teams
 
 ```sh
 npm install --global figma-inspect-cli@latest
@@ -18,7 +18,8 @@ figma-inspect --preflight --json
 ```
 
 Aliases in `FIGMA_TEAMS` are user-defined. `FIGMA_TEAM_ID` remains available as
-a single-team fallback. Set `FIGMA_INDEX_ROOT` only when the default
+a single-team fallback. Both are optional for URL-only inspections (which do not
+use `--preflight`). Set `FIGMA_INDEX_ROOT` only when the default
 `~/.figma-inspect-cli/indexes` location is unsuitable.
 
 Never commit tokens to this repository or another project configuration file.
@@ -56,11 +57,16 @@ For implementation contracts or a section index:
 figma-inspect --export-contract --url "<figma-url>" --output-dir ./figma-contract
 ```
 
-URL operations need only the token; they do not require team selection or an
-index refresh. SECTION exports provide an index, separate child contracts, and
-the complete original response. Add `--export-preview` for a requested image or
-a visual question that node data cannot resolve. Use preflight to diagnose
-access failures rather than before every inspection.
+URL and `--file-key <key> --node-id <id>` operations need only the token; they
+do not require team selection or an index refresh. SECTION exports provide an
+index, separate child contracts, and the complete original response. Add
+`--export-preview` (writes `.webp` by default on CLI `0.10.0+`; pass
+`--preview-format svg` for vector output) for a requested image or a visual
+question that node data cannot resolve. Use `--preflight --json` (with optional
+`--team <alias>`) to diagnose access failures when `FIGMA_TEAMS` or
+`FIGMA_TEAM_ID` is configured, rather than before every inspection; in URL-only
+setups without a configured team, diagnose failures from the command's error
+output and `FIGMA_API_TOKEN`.
 
 The shared `skills/figma-inspect` directory can also be consumed directly by a
 host that installs external skills and prepares its CLI environment.
